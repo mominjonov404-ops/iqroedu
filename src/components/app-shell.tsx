@@ -50,7 +50,7 @@ export function LandingHeader() {
         <button className="icon-btn mobile-menu" onClick={() => setOpen(!open)} aria-label="Menyuni ochish">{open ? <X size={19} /> : <Menu size={19} />}</button>
       </div>
     </div>
-    {open && <div className="mobile-nav container"><a href="#imkoniyatlar" onClick={() => setOpen(false)}>{isRu ? "Возможности" : "Imkoniyatlar"}</a><a href="#yonalishlar" onClick={() => setOpen(false)}>{isRu ? "Направления" : "Yo‘nalishlar"}</a><a href="#tariflar" onClick={() => setOpen(false)}>{isRu ? "Тарифы" : "Tariflar"}</a></div>}
+    {open && <div className="mobile-nav container"><a href="#imkoniyatlar" onClick={() => setOpen(false)}>{isRu ? "Возможности" : "Imkoniyatlar"}</a><a href="#yonalishlar" onClick={() => setOpen(false)}>{isRu ? "Направления" : "Yo‘nalishlar"}</a><a href="#tariflar" onClick={() => setOpen(false)}>{isRu ? "Тарифы" : "Tariflar"}</a><div className="nav-account-actions"><Link href="/login" className="btn btn-outline" onClick={() => setOpen(false)}>{isRu ? "Войти" : "Kirish"}</Link><Link href="/signup" className="btn btn-primary" onClick={() => setOpen(false)}>{isRu ? "Начать" : "Boshlash"}</Link></div></div>}
   </header>;
 }
 

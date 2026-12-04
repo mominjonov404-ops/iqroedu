@@ -23,3 +23,10 @@
 
 .mobile-nav{display:none;padding:0 0 14px;gap:12px}.mobile-nav a{display:block;padding:10px 12px;background:var(--surface);border:1px solid var(--border);border-radius:11px;color:var(--text);font-weight:650}.spin{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 @media(max-width:820px){.mobile-nav{display:grid}}
+
+/* Keep action groups usable on narrow viewports without overlapping adjacent controls. */
+.form-actions{display:flex;flex-wrap:wrap;gap:8px}
+.nav-account-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:4px}
+.nav-account-actions .btn{width:100%;white-space:normal}
+@media(max-width:820px){.nav-actions{gap:6px}.nav-actions .btn-sm{padding:8px 10px}.top-actions{gap:6px}.page-head .btn{max-width:100%;white-space:normal;text-align:center}.panel-title{align-items:flex-start;flex-wrap:wrap}.panel-title>.btn{flex-shrink:0}.form-actions .btn{flex:1 1 170px}}
+@media(max-width:420px){.brand-lockup{gap:6px}.brand-word{font-size:1.1rem}.nav-actions .locale-btn{font-size:.72rem;padding:5px 3px}.nav-actions .icon-btn,.nav-actions>.mobile-menu{width:36px;height:36px}.nav-actions>.btn-primary{display:none}.nav-account-actions{grid-template-columns:1fr}.nav-account-actions .btn{min-height:42px}.mobile-menu{flex-shrink:0}}
