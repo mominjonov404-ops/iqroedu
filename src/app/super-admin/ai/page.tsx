@@ -23,7 +23,7 @@ export default async function AIAdminPage() {
     try {
       const { createSupabaseAdminClient } = await import("@/lib/supabase/admin");
       const supabase = createSupabaseAdminClient();
-      const { data, error } = await supabase.from("ai_providers")
+      const { data, error } = await supabase.from("iqro_ai_providers")
         .select("id,name,provider,model,base_url,is_active,last_checked_at,last_status,last_error_code,ai_service_assignments(service_code,priority,is_allowed_fallback)")
         .order("created_at", { ascending: false });
       if (error) connected = false;

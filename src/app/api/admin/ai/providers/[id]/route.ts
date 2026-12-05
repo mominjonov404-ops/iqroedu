@@ -41,7 +41,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     if (new Set(codes).size !== codes.length) return NextResponse.json({ error: "Bir xizmat takroran tanlangan." }, { status: 400 });
     const primaryCodes = body.services.filter((s) => !s.is_allowed_fallback).map((s) => s.service_code);
     if (primaryCodes.length) {
-      const { data: conflicts, error: conflictError } = await supabase.from("ai_service_assignments")
+      const { data: conflicts, error: conflictError } = await supabase.from("iqro_ai_service_assignments")
         .select("service_code").in("service_code", primaryCodes).eq("is_allowed_fallback", false).neq("provider_id", id);
       if (conflictError) return NextResponse.json({ error: "Xizmat biriktirish holatini tekshirib bo‘lmadi." }, { status: 500 });
       if (conflicts?.length) return NextResponse.json({ error: "Tanlangan xizmatda boshqa asosiy provider bor. Uni zaxira qilib belgilang yoki avval assignment’ni o‘zgartiring." }, { status: 409 });
@@ -63,7 +63,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       update.is_active = false;
     } catch { return NextResponse.json({ error: "AI kalitini shifrlab bo‘lmadi." }, { status: 500 }); }
   }
-  const { data: provider, error } = await supabase.from("ai_providers").update(update)
+  const { data: provider, error } = await supabase.from("iqro_ai_providers").update(update)
     .eq("id", id).select("id,name,provider,model,base_url,is_active,last_checked_at,last_status,last_error_code").maybeSingle();
   if (error || !provider) return NextResponse.json({ error: "Providerni yangilab bo‘lmadi yoki u topilmadi." }, { status: error ? 500 : 404 });
 
@@ -72,24 +72,24 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     if (codes.length !== body.services.length) return NextResponse.json({ error: "Bir xizmat takroran tanlangan." }, { status: 400 });
     const primaryCodes = body.services.filter((s) => !s.is_allowed_fallback).map((s) => s.service_code);
     if (primaryCodes.length) {
-      const { data: conflicts, error: conflictError } = await supabase.from("ai_service_assignments")
+      const { data: conflicts, error: conflictError } = await supabase.from("iqro_ai_service_assignments")
         .select("service_code").in("service_code", primaryCodes).eq("is_allowed_fallback", false).neq("provider_id", id);
       if (conflictError) return NextResponse.json({ error: "Xizmat biriktirish holatini tekshirib bo‘lmadi." }, { status: 500 });
       if (conflicts?.length) return NextResponse.json({ error: "Tanlangan xizmatda boshqa asosiy provider bor. Uni zaxira qilib belgilang yoki avval assignment’ni o‘zgartiring." }, { status: 409 });
     }
-    const { data: previous } = await supabase.from("ai_service_assignments").select("service_code,priority,is_allowed_fallback").eq("provider_id", id);
-    const { error: clearError } = await supabase.from("ai_service_assignments").delete().eq("provider_id", id);
+    const { data: previous } = await supabase.from("iqro_ai_service_assignments").select("service_code,priority,is_allowed_fallback").eq("provider_id", id);
+    const { error: clearError } = await supabase.from("iqro_ai_service_assignments").delete().eq("provider_id", id);
     if (clearError) return NextResponse.json({ error: "Eski xizmat biriktirmalarini yangilab bo‘lmadi." }, { status: 500 });
     const { error: insertError } = body.services.length
-      ? await supabase.from("ai_service_assignments").insert(body.services.map((s) => ({ ...s, provider_id: id })))
+      ? await supabase.from("iqro_ai_service_assignments").insert(body.services.map((s) => ({ ...s, provider_id: id })))
       : { error: null };
     if (insertError) {
-      if (previous?.length) await supabase.from("ai_service_assignments").insert(previous.map((s) => ({ ...s, provider_id: id })));
+      if (previous?.length) await supabase.from("iqro_ai_service_assignments").insert(previous.map((s) => ({ ...s, provider_id: id })));
       return NextResponse.json({ error: "Xizmat biriktirish bajarilmadi; avvalgi biriktirmalar tiklandi." }, { status: 500 });
     }
   }
-  await supabase.from("audit_logs").insert({ actor_id: auth.user!.id, action: body.apiKey ? "ai_provider_key_rotated" : "ai_provider_updated", entity_type: "ai_provider", entity_id: id, metadata: { changed_fields: Object.keys(body).filter((k) => k !== "apiKey") } });
-  const { data: assignments } = await supabase.from("ai_service_assignments").select("service_code,priority,is_allowed_fallback").eq("provider_id", id);
+  await supabase.from("iqro_audit_logs").insert({ actor_id: auth.user!.id, action: body.apiKey ? "ai_provider_key_rotated" : "ai_provider_updated", entity_type: "ai_provider", entity_id: id, metadata: { changed_fields: Object.keys(body).filter((k) => k !== "apiKey") } });
+  const { data: assignments } = await supabase.from("iqro_ai_service_assignments").select("service_code,priority,is_allowed_fallback").eq("provider_id", id);
   return NextResponse.json({ provider: { ...provider, assignments: assignments ?? [] } });
 }
 
@@ -100,12 +100,12 @@ export async function DELETE(_request: NextRequest, { params }: { params: Promis
   if (!idSchema.safeParse(id).success) return NextResponse.json({ error: "ID noto‘g‘ri." }, { status: 400 });
   try {
     const supabase = createSupabaseAdminClient();
-    const { data: assignments, error: assignmentError } = await supabase.from("ai_service_assignments").select("service_code,is_allowed_fallback").eq("provider_id", id);
+    const { data: assignments, error: assignmentError } = await supabase.from("iqro_ai_service_assignments").select("service_code,is_allowed_fallback").eq("provider_id", id);
     if (assignmentError) return NextResponse.json({ error: "Xizmat biriktirmalarini tekshirib bo‘lmadi." }, { status: 500 });
     if (assignments?.some((a) => !a.is_allowed_fallback)) return NextResponse.json({ error: "Provider asosiy xizmatga biriktirilgan. O‘chirishdan oldin uni zaxira qilib belgilang yoki assignment’ni o‘zgartiring." }, { status: 409 });
-    const { error } = await supabase.from("ai_providers").delete().eq("id", id);
+    const { error } = await supabase.from("iqro_ai_providers").delete().eq("id", id);
     if (error) return NextResponse.json({ error: "Providerni o‘chirib bo‘lmadi." }, { status: 500 });
-    await supabase.from("audit_logs").insert({ actor_id: auth.user!.id, action: "ai_provider_deleted", entity_type: "ai_provider", entity_id: id, metadata: {} });
+    await supabase.from("iqro_audit_logs").insert({ actor_id: auth.user!.id, action: "ai_provider_deleted", entity_type: "ai_provider", entity_id: id, metadata: {} });
     return NextResponse.json({ ok: true });
   } catch { return NextResponse.json({ error: "Server xatosi." }, { status: 500 }); }
 }
