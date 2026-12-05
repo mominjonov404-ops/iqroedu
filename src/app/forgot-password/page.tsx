@@ -1,6 +1,21 @@
-"use client";
-import { FormEvent, useState } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { AuthLayout } from "@/components/auth-layout";
-export default function ForgotPasswordPage(){const [message,setMessage]=useState("");const [error,setError]=useState("");const [busy,setBusy]=useState(false);async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();setBusy(true);setError("");setMessage("");const email=String(new FormData(e.currentTarget).get("email")??"").trim().toLowerCase();try{const supabase=createSupabaseBrowserClient();const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:`${window.location.origin}/auth/callback?next=/reset-password`});if(error)throw error;setMessage("Agar bu email hisobga tegishli bo‘lsa, parolni tiklash havolasi yuborildi.");}catch(e){setError(e instanceof Error?e.message:"So‘rov bajarilmadi.");}finally{setBusy(false);}}return <AuthLayout title="Parolni tiklash" description="Hisob emailini kiriting. Xavfsizlik uchun mavjud bo‘lmagan email bor-yo‘qligini oshkor qilmaymiz.">{error&&<div className="alert">{error}</div>}{message&&<div className="success">{message}</div>}<form onSubmit={submit}><div className="field"><label htmlFor="email">Email</label><input id="email" name="email" type="email" required autoComplete="email"/></div><button className="btn btn-primary" type="submit" disabled={busy} style={{width:"100%"}}>{busy?"Kuting…":"Tiklash havolasini yuborish"}</button></form><p style={{textAlign:"center",marginTop:18}}><Link href="/login" className="gold-text">Kirish sahifasiga qaytish</Link></p></AuthLayout>;}
+
+export const metadata: Metadata = { title: "Parolni tiklash vaqtincha o‘chirilgan" };
+
+export default function ForgotPasswordPage() {
+  return (
+    <AuthLayout
+      title="Parolni tiklash vaqtincha o‘chirilgan"
+      description="Parolni email orqali tiklash funksiyasi hozircha mavjud emas. Keyinroq qayta yoqiladi."
+    >
+      <p className="muted" style={{ textAlign: "center", marginBottom: 18 }}>
+        Hisobingizga kira olmasangiz, keyinroq qayta urinib ko‘ring.
+      </p>
+      <Link href="/login" className="btn btn-primary" style={{ width: "100%", textAlign: "center" }}>
+        Kirish sahifasiga qaytish
+      </Link>
+    </AuthLayout>
+  );
+}

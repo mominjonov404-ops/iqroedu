@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
@@ -41,6 +40,5 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
     <div className="field"><label htmlFor="email">Email</label><input id="email" name="email" type="email" autoComplete="email" required placeholder="siz@example.com"/></div>
     <div className="field"><label htmlFor="password">Parol</label><input id="password" name="password" type="password" autoComplete={isLogin ? "current-password" : "new-password"} required minLength={8} placeholder="Kamida 8 ta belgi"/>{!isLogin && <span className="field-help">Kamida 8 ta belgi ishlating.</span>}</div>
     <button className="btn btn-primary" type="submit" disabled={busy} style={{width:"100%",marginTop:8}}>{busy ? "Kuting…" : isLogin ? "Kirish" : "Hisob yaratish"}</button>
-    {isLogin && <p className="field-help" style={{textAlign:"center",marginTop:14}}>Parol esdan chiqdimi? <Link href="/forgot-password" className="gold-text">Tiklash</Link></p>}
   </form>;
 }

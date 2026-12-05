@@ -1,6 +1,18 @@
-"use client";
-import { FormEvent,useState } from "react";
-import { useRouter } from "next/navigation";
+import type { Metadata } from "next";
+import Link from "next/link";
 import { AuthLayout } from "@/components/auth-layout";
-import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
-export default function ResetPasswordPage(){const [error,setError]=useState("");const [done,setDone]=useState(false);const router=useRouter();async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();setError("");const password=String(new FormData(e.currentTarget).get("password")||"");try{const {error}=await createSupabaseBrowserClient().auth.updateUser({password});if(error)throw error;setDone(true);setTimeout(()=>router.replace("/dashboard"),1600);}catch(e){setError(e instanceof Error?e.message:"Parolni yangilab bo‘lmadi.");}}return <AuthLayout title="Yangi parol" description="Kamida 8 belgidan iborat yangi parol o‘rnating.">{done?<div className="success">Parol yangilandi. Kabinetga o‘tilmoqda…</div>:<form onSubmit={submit}>{error&&<div className="alert">{error}</div>}<div className="field"><label htmlFor="password">Yangi parol</label><input id="password" name="password" type="password" minLength={8} required autoComplete="new-password"/></div><button className="btn btn-primary" style={{width:"100%"}}>Parolni yangilash</button></form>}</AuthLayout>;}
+
+export const metadata: Metadata = { title: "Parolni tiklash vaqtincha o‘chirilgan" };
+
+export default function ResetPasswordPage() {
+  return (
+    <AuthLayout
+      title="Parolni tiklash vaqtincha o‘chirilgan"
+      description="Parolni o‘zgartirish funksiyasi hozircha mavjud emas. Keyinroq qayta yoqiladi."
+    >
+      <Link href="/login" className="btn btn-primary" style={{ width: "100%", textAlign: "center" }}>
+        Kirish sahifasiga qaytish
+      </Link>
+    </AuthLayout>
+  );
+}
