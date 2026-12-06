@@ -1,5 +1,10 @@
 import { FileCheck2 } from "lucide-react";
+import type { Metadata } from "next";
 import { FeaturePage } from "@/components/feature-page";
-import { WarningNotice } from "@/components/system-status";
-export const metadata = { title: "Essay tekshirish" };
-export default function EssayPage(){return <FeaturePage title="Essay tekshirish" eyebrow="MATN USTIDA ISHLANG" subtitle="Grammatika, imlo, lug‘at, gap tuzilishi va yaxshilash tavsiyalari." Icon={FileCheck2}><div className="grid-2"><div><WarningNotice><strong>Haqiqiy tekshiruv uchun sozlama kerak</strong><p>Server-side AI provider va 2 ta bepul urinish hisoblagichi ulanmaguncha essay yuborish o‘chiq.</p></WarningNotice><div className="field"><label htmlFor="essay">Essay matni</label><textarea id="essay" disabled placeholder="Matningizni bu yerga joylashtiring…"/></div><button className="btn btn-primary" disabled title="AI va kvota nazorati sozlanmagan">Essayni tekshirish</button></div><div className="panel" style={{background:"var(--surface-2)"}}><span className="feature-icon"><FileCheck2 size={22}/></span><h3>Tekshiruv mezonlari</h3><div className="price-list"><span>Grammatik va imlo xatolari</span><span>Lug‘at boyligi va gap tuzilishi</span><span>Umumiy baho va izoh</span><span>Keyingi qadamlar bo‘yicha tavsiya</span></div><p className="field-help">Dastlabki 2 urinish bepul bo‘lishi serverda hisoblanadi; brauzer kvotasiga tayanmaydi.</p></div></div></FeaturePage>;}
+import { EssayReviewForm } from "@/components/essay-review-form";
+export const metadata: Metadata = { title: "Essay tekshirish" };
+export default function EssayPage() {
+  return <FeaturePage title="Essay tekshirish" eyebrow="MATN USTIDA ISHLANG" subtitle="Grammatika, imlo, lug‘at, gap tuzilishi va yaxshilash tavsiyalari." Icon={FileCheck2}>
+    <EssayReviewForm />
+  </FeaturePage>;
+}

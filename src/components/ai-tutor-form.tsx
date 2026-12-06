@@ -1,0 +1,15 @@
+"use client";
+import { useEffect, useState, type FormEvent } from "react";
+import { Bot, LoaderCircle, Send } from "lucide-react";
+
+export function AiTutorForm() {
+  const [message, setMessage] = useState(""); const [language, setLanguage] = useState<"uz" | "ru">("uz");
+  const [answer, setAnswer] = useState(""); const [error, setError] = useState(""); const [busy, setBusy] = useState(false); const [active, setActive] = useState<boolean | null>(null);
+  useEffect(() => { fetch("/api/ai/tutor").then((r) => r.ok ? r.json() : { active: false }).then((d) => setActive(!!d.active)).catch(() => setActive(false)); }, []);
+  async function submit(event: FormEvent) {
+    event.preventDefault(); setError(""); setAnswer(""); setBusy(true);
+    try { const response = await fetch("/api/ai/tutor", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ message, language }) }); const data = await response.json(); if (!response.ok) throw new Error(data.error || "So‘rov bajarilmadi."); setAnswer(data.answer); }
+    catch (cause) { setError(cause instanceof Error ? cause.message : "So‘rov bajarilmadi."); } finally { setBusy(false); }
+  }
+  return <div className="grid-2"><div>{active === false && <p role="status" className="field-help" style={{marginBottom:12}}>AI ustoz hozir faol emas — server sozlamalari yoki sog‘lom provider tayyor bo‘lishi kerak.</p>}<form onSubmit={submit}><div style={{display:"flex",gap:8,marginBottom:12}}><button type="button" className={`btn ${language === "uz" ? "btn-primary" : "btn-outline"}`} onClick={() => setLanguage("uz")}>O‘zbekcha</button><button type="button" className={`btn ${language === "ru" ? "btn-primary" : "btn-outline"}`} onClick={() => setLanguage("ru")}>Русский</button></div><div className="field"><label htmlFor="question">{language === "ru" ? "Ваш вопрос" : "Savolingiz"}</label><textarea id="question" required minLength={1} maxLength={4000} rows={6} value={message} onChange={(e) => setMessage(e.target.value)} placeholder={language === "ru" ? "Опишите, что нужно объяснить…" : "Tushuntirish kerak bo‘lgan savolni yozing…"}/><small className="field-help">{message.length}/4000</small></div><button className="btn btn-primary" disabled={active !== true || busy || !message.trim()} type="submit">{busy ? <LoaderCircle size={17} className="spin"/> : <Send size={17}/>} {busy ? "Javob tayyorlanmoqda…" : "Yuborish"}</button></form>{error && <p role="alert" className="field-help" style={{color:"var(--danger, #b42318)",marginTop:12}}>{error}</p>}{answer && <article className="panel" aria-live="polite" style={{marginTop:18,whiteSpace:"pre-wrap"}}><h3>AI ustoz javobi</h3><p style={{marginTop:12,lineHeight:1.7}}>{answer}</p></article>}</div><div className="panel" style={{background:"var(--surface-2)"}}><h3><Bot size={18}/> AI ustoz nimalarda yordam beradi?</h3><ul className="price-list"><li>Mavzuni o‘zbek yoki rus tilida izohlash</li><li>Misollar va mashqlar yaratish</li><li>Javoblarni tekshirish va xatoni tushuntirish</li><li>Kalit va provider ma’lumotlari serverda qoladi</li></ul></div></div>;
+}

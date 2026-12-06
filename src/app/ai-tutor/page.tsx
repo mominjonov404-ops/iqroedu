@@ -1,5 +1,11 @@
 import { Bot, ShieldCheck } from "lucide-react";
+import type { Metadata } from "next";
 import { FeaturePage } from "@/components/feature-page";
-import { WarningNotice } from "@/components/system-status";
-export const metadata = { title: "AI ustoz" };
-export default function TutorPage(){return <FeaturePage title="AI ustoz" eyebrow="SAVOL BERING, TUSHUNIB OLING" subtitle="Mavzuni tushuntirish, misol, mashq va xatolar tahlili." Icon={Bot}><div className="grid-2"><div><WarningNotice><strong>AI provider ulanmagan</strong><p>Hozircha suhbatni jo‘natish o‘chirilgan. Admin server-side AI API sozlagach xizmat ishlaydi.</p></WarningNotice><div className="field"><label htmlFor="question">Savolingiz</label><textarea id="question" disabled placeholder="AI provayder ulangach savol yuborish mumkin bo‘ladi."/></div><button className="btn btn-primary" disabled title="AI provider sozlanmagan"><Bot size={17}/>Yuborish</button></div><div className="panel" style={{background:"var(--surface-2)"}}><h3>AI ustoz nimalarda yordam beradi?</h3><ul className="price-list"><li>Mavzuni o‘zbek yoki rus tilida izohlash</li><li>Misollar va mashqlar yaratish</li><li>Javoblarni tekshirish va xatoni tushuntirish</li><li>Xizmatlar va so‘rovlar serverda limitlanadi</li></ul><div className="security-lock" style={{color:"var(--green)"}}><ShieldCheck size={16}/> API kaliti brauzerga yuborilmaydi</div></div></div></FeaturePage>;}
+import { AiTutorForm } from "@/components/ai-tutor-form";
+export const metadata: Metadata = { title: "AI ustoz" };
+export default function TutorPage() {
+  return <FeaturePage title="AI ustoz" eyebrow="SAVOL BERING, TUSHUNIB OLING" subtitle="Mavzuni tushuntirish, misol, mashq va xatolar tahlili." Icon={Bot}>
+    <AiTutorForm />
+    <div className="security-lock" style={{color:"var(--green)",marginTop:20}}><ShieldCheck size={16}/> API kaliti brauzerga yuborilmaydi. <span>So‘rovlar serverda qayta ishlanadi.</span></div>
+  </FeaturePage>;
+}

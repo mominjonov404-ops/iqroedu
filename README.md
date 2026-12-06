@@ -19,13 +19,14 @@ Supabase muhit o‘zgaruvchilari kiritilmaguncha haqiqiy autentifikatsiya va ma�
 
 Super Admin uchun ruxsat etilgan email: `mominjonov404@gmail.com`. Ushbu manzil bilan Supabase Auth’da hisob yarating va emailni tasdiqlang. Ma’muriy sahifalar va API’lar emailni serverda tekshiradi; migration ichidagi RLS siyosatlari ham shu manzilni nazorat qiladi. Hech qanday admin paroli kodga kiritilmagan. Production’da email tasdiqlashni va kuchli, alohida parolni talab qiling.
 
-## Hozirgi integratsiya chegaralari
+## Hozirgi integratsiya holati va chegaralari
 
-- `.env.local` sozlanmaguncha Supabase Auth va database bilan ishlash tasdiqlanmagan.
-- AI provider kalitlari serverda AES-256-GCM bilan shifrlanishi uchun Supabase server kalitlari va `AI_CREDENTIALS_MASTER_KEY` kerak.
-- AI provider sinovi hozir OpenAI Chat Completions formatiga mos providerlar uchungina ishlaydi. SSRF xavfini cheklash uchun API Base URL faqat ruxsat etilgan HTTPS provider hostlariga ulanadi; Gemini/Claude kabi alohida protokollar adapteri yoki o‘zboshimcha endpoint ishlaydi deb hisoblamang.
-- Tarif sahifasida 19 000 so‘m va 29 000 so‘m shartlari ko‘rsatiladi. Click/Payme avtomatik gateway, chek yuklash/tasdiqlash va obuna muddatini majburiy tekshirish backend oqimlari hali tugallanmagan.
-- Kurs/test kontenti bazaga qo‘shilmaguncha sahifalar bo‘sh holatni ko‘rsatadi; AI yaratgan savollar rasmiy DTM savoli deb belgilanmaydi.
+- Supabase Auth/PostgreSQL integratsiyasi va `iqro_` prefiksli migratsiyalar ulangan. Hisoblar umumiy Supabase Auth’dan foydalanadi; IQRO ma’lumotlari `public` sxemasidagi alohida jadvallarda saqlanadi.
+- Qo‘lda obuna to‘lovi backend oqimi mavjud: server 19 000 so‘mlik birinchi yoki 29 000 so‘mlik keyingi oylik summani belgilaydi, chekni private IQRO Storage bucket’iga saqlaydi, admin tasdig‘i to‘lovni va obunani transaction ichida yangilaydi va auditga yozadi. To‘lov usullarini admin qo‘shishi kerak. Click/Payme avtomatik gateway ulanmagan.
+- AI ustoz va essay backend’i faol, sog‘lom, biriktirilgan OpenAI-compatible provider’ni serverda chaqirishi, ruxsat berilgan zaxira provider’ga o‘tishi va usage log yozishi mumkin. Essay uchun 2 bepul urinish server-side tekshiriladi. Haqiqiy ishlashi uchun `AI_CREDENTIALS_MASTER_KEY` protected secret sifatida sozlanishi va admin panelda mos provider kalit/modeli qo‘shilishi kerak.
+- AI adapteri hozir OpenAI Chat Completions formatiga mos providerlar uchungina ishlaydi; Gemini/Claude’ning alohida protokollari implementatsiya qilinmagan. SSRF xavfini cheklash uchun Base URL allowlist’dagi HTTPS hostlardan bo‘lishi shart. Xarajat faqat provider narxi kiritilganida taxmin qilinadi.
+- Password recovery UI vaqtincha o‘chirilgan; Supabase redirect manzili tuzatilgandan keyin qayta yoqiladi. Eski `selloplace.onrender.com` URL umumiy Supabase loyihasiga tegishli bo‘lgani uchun saqlab qolinadi.
+- Kurs/test kontenti bazaga qo‘shilmaguncha sahifalar bo‘sh holatni ko‘rsatadi; AI yaratgan savollar rasmiy DTM savoli deb belgilanmaydi. Real to‘lov yoki tashqi AI chaqiruvi bilan bu o‘zgarishlarda sinov qilinmagan.
 
 ## Telefonda GitHub’ga joylash
 
